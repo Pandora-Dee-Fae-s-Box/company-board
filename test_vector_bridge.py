@@ -4,15 +4,13 @@
 Runs the bridge against test_messages.json without touching a live
 Vector channel, and asserts the rendered board looks right.
 """
-import json
 import os
-import sys
 
 # Force offline mode.
 os.environ["VECTOR_CHANNEL_ID"] = "test"
 os.environ["VECTOR_OFFLINE_MESSAGES"] = "test_messages.json"
 
-# Capture the board that would be sent.
+# Import after setting the environment variables.
 import vector_bridge
 
 sent = []
@@ -20,6 +18,7 @@ sent = []
 def fake_send(channel_id, text):
     sent.append(text)
 
+# Patch the module's binding of vector_send.
 vector_bridge.vector_send = fake_send
 
 if __name__ == "__main__":
