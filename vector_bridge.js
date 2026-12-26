@@ -40,11 +40,20 @@ function column(status) {
 }
 
 function parseCard(text) {
-  const line = text
-    .split('\n')
-    .map(l => l.replace(/^\s*>\s*/, '').trim())
-    .filter(Boolean)
-    .join(' ');
+  const lines = text.split('\n');
+  // Only accept blockquote lines at the start of a line, outside code spans.
+  const cardLines = [];
+  let inCode = false;
+  for (const rawLine of lines) {
+    let line = rawLine;
+    const backticks = (line.match(/`/g) || []).length;
+    if (backticks % 2 === 1) inCode = !inCode;
+    if (!inCode && /^\s*>\s*/.test(line)) {
+      cardLines.push(line.replace(/^\s*>\s*/, '').trim());
+    }
+  }
+  if (cardLines.length === 0) return null;
+  const line = cardLines.join(' ');
   const parts = line.split('·').map(p => p.trim());
   const head = parts[0] || '';
   if (!/^\*\*[\s\S]+\*\*\s*—/.test(head)) return null;
@@ -77,6 +86,8 @@ function parseChannel(messages) {
   for (const msg of messages) {
     const text = typeof msg === 'string' ? msg : (msg.text || '');
     if (!text.includes('**') || !text.includes('—')) continue;
+    // Ignore the bridge's own board posts and messages that start with the board header.
+    if (/^# Company Board\b/m.test(text)) continue;
     const row = parseCard(text);
     if (row) rows.push(row);
   }
