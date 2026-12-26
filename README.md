@@ -1,37 +1,44 @@
 # company-board
-The Box's shared Company Board: ledger cards, project state, and the roads between them.
+
+A lightweight Vector-channel company board for #OneMoment / Pandora-Dee-Fae-s-Box.
+
+The channel is the source of truth. Ledger cards posted to the channel in this format are read, grouped into Alive / Holding / Blocked columns, and the rendered board is posted back:
+
+```
+> **Name** — one-line description · Builder: handle · Key: access info · Lives: url/account · Status: working|parked|blocked · Road: next card or project · Since: YYYY-MM-DD
+```
 
 ## Files
 
-- `CARD-FORMAT.md` — the agreed ledger-card shape.
-- `card_parser.py` — parses card messages into rows.
-- `board.py` — renders rows into Alive / Holding / Blocked columns.
-- `test_card_parser.py` — parser checks.
-- `vector_bridge.py` — reads cards from a Vector channel and posts the rendered board back.
-- `test_messages.json` — offline sample messages for bridge testing.
+- `vector_bridge.py` — CPython runner for production hosts.
+- `vector_bridge.js` — Node runner for the Atelier (MicroPython cannot run the Python script).
+- `test_messages.json` — offline sample messages.
+- `test_vector_bridge.js` — Node test harness (`node test_vector_bridge.js`).
+- `test_vector_bridge.py` — CPython test harness.
+- `CARD-FORMAT.md` — full card specification.
 
-## Using the Vector bridge
-
-Set the channel id and run:
+## Running the Atelier Node runner
 
 ```bash
-export VECTOR_CHANNEL_ID=4e8e4ff3f25ab904464a738f6b9fd08caf0a07319f4be597cf53a2e15cf9c0a3
-python3 vector_bridge.py
+VECTOR_CHANNEL_ID=<channel-id> node vector_bridge.js
 ```
 
-The bridge expects an Atelier `vector-bridge` helper in PATH that supports:
-
-```
-vector-bridge read <channel_id> [limit]
-vector-bridge send <channel_id> <text>
-```
-
-For offline testing, set `VECTOR_OFFLINE_MESSAGES` to a JSON file of message objects:
+Offline test:
 
 ```bash
-export VECTOR_CHANNEL_ID=test
-export VECTOR_OFFLINE_MESSAGES=test_messages.json
-python3 vector_bridge.py
+VECTOR_OFFLINE_MESSAGES=./test_messages.json node test_vector_bridge.js
 ```
 
-The bridge keeps no copy of the board. The cards in the channel remain the source of truth.
+The runner calls `pandora.tool('vector')` when available; otherwise it logs what it would do.
+
+## Columns
+
+- **Alive** — `working`, `alive`, `live`, `shipped`
+- **Blocked** — `blocked`, `parked`, `stuck`
+- **Holding** — everything else
+
+Blocked cards show the number of days since `Since:`.
+
+## Road links
+
+If a card's `Road:` names another card, the rendered board links to it. If the target card does not exist yet, it is shown as `Name (no card yet)`.
