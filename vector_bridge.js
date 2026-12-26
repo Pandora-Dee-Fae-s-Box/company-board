@@ -1,3 +1,5 @@
+const fs = require('fs');
+
 function parseVectorText(text) {
   if (!text) return [];
   const headerRe = /^(\d{1,2}\/\d{1,2}\/\d{4}), (\d{1,2}:\d{2}:\d{2} [AP]M) (you|npub[^\s]+) \[([a-f0-9]+)\]: (.*)$/;
